@@ -1,0 +1,43 @@
+{
+  "findings": [
+    {
+      "detail": "README.md",
+      "id": "readme",
+      "severity": "required",
+      "status": "pass"
+    },
+    {
+      "detail": "LICENSE",
+      "id": "license",
+      "severity": "required",
+      "status": "pass"
+    },
+    {
+      "detail": "CONTRIBUTING.md",
+      "id": "contributing",
+      "severity": "recommended",
+      "status": "pass"
+    },
+    {
+      "detail": "SECURITY.md",
+      "id": "security",
+      "severity": "recommended",
+      "status": "pass"
+    },
+    {
+      "detail": "CHANGELOG.md",
+      "id": "changelog",
+      "severity": "recommended",
+      "status": "pass"
+    },
+    {
+      "detail": ".github/workflows/ci.yml",
+      "id": "ci",
+      "severity": "recommended",
+      "status": "pass"
+    }
+  ],
+  "recommended_missing": 0,
+  "required_missing": 0,
+  "schema_version": 1
+}
