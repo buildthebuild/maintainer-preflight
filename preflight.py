@@ -4,6 +4,17 @@ import json
 from pathlib import Path
 import sys
 
+ROOT = Path(__file__).resolve().parent
+
+
+def package_version():
+    """Return the version from CHANGELOG.md, the repo's single version source."""
+    changelog = ROOT / "CHANGELOG.md"
+    for line in changelog.read_text(encoding="utf-8").splitlines():
+        if line.startswith("## "):
+            return line[3:].split()[0].strip()
+    raise RuntimeError("version not found in CHANGELOG.md")
+
 CHECKS = {
     "readme": ("README.md", "README.rst", "README"),
     "license": ("LICENSE", "LICENSE.md", "COPYING", "LICENSE.txt"),
@@ -43,7 +54,11 @@ def main(argv=None):
     parser.add_argument("root", nargs="?", default=".")
     parser.add_argument("--json", action="store_true", help="machine-readable report")
     parser.add_argument("--strict", action="store_true", help="fail on missing recommended checks too")
+    parser.add_argument("--version", action="store_true", help="print version from CHANGELOG.md and exit")
     args = parser.parse_args(argv)
+    if args.version:
+        print(package_version())
+        return 0
     try:
         report = audit(args.root)
     except (OSError, ValueError) as error:
