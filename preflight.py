@@ -55,6 +55,8 @@ def main(argv=None):
     parser.add_argument("--json", action="store_true", help="machine-readable report")
     parser.add_argument("--strict", action="store_true", help="fail on missing recommended checks too")
     parser.add_argument("--version", action="store_true", help="print version from CHANGELOG.md and exit")
+    parser.add_argument("--ai-guidance", action="store_true",
+                        help="optional Grok remediation notes (needs XAI_API_KEY or GROK_API_KEY)")
     args = parser.parse_args(argv)
     if args.version:
         print(package_version())
@@ -64,12 +66,24 @@ def main(argv=None):
     except (OSError, ValueError) as error:
         print(str(error), file=sys.stderr)
         return 2
+    if args.ai_guidance:
+        from ai_guidance import apply_guidance
+        report = apply_guidance(report, Path(args.root).resolve())
     if args.json:
         print(json.dumps(report, indent=2, sort_keys=True))
     else:
         for finding in report["findings"]:
             print(f'{finding["status"].upper():7} {finding["id"]:14} {finding["detail"]}')
         print(f'Required missing: {report["required_missing"]}; recommended missing: {report["recommended_missing"]}')
+        guidance = report.get("ai_guidance")
+        if guidance:
+            print("AI guidance:")
+            for item in guidance.get("remediation") or []:
+                print(f'  {item["id"]}: {item["guidance"]}')
+            if guidance.get("top_fixes"):
+                print("Top fixes:")
+                for item in guidance["top_fixes"]:
+                    print(f'  {item["id"]}: {item["reason"]}')
     return int(bool(report["required_missing"] or (args.strict and report["recommended_missing"])))
 
 if __name__ == "__main__":

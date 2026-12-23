@@ -18,6 +18,7 @@ cd maintainer-preflight
 python preflight.py /path/to/your/repository
 python preflight.py . --strict --json
 python preflight.py --version
+python preflight.py . --ai-guidance
 python -m unittest -v
 ```
 
@@ -76,5 +77,23 @@ See [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md), and [CHANGEL
 - Configurable checks for different hosting platforms.
 - Machine-readable annotations and baseline comparisons.
 - Integration examples based on actual maintainer feedback.
+
+## Optional Grok guidance
+
+`--ai-guidance` is optional. The checker stays fully usable with no API key and no third-party packages.
+
+```sh
+# PowerShell
+$env:XAI_API_KEY = "your-key"   # GROK_API_KEY is accepted if XAI_API_KEY is unset
+python preflight.py . --ai-guidance --json
+```
+
+When a key is present, the tool sends **only** the findings JSON plus a small metadata block (repo name, file count, primary language) to `https://api.x.ai/v1/chat/completions`. Default model is `grok-4.7` (override with `XAI_MODEL`), temperature `0.2`, `max_tokens` 800. The model is asked for plain-English remediation per existing finding id and a ranked top-3 list. Any id not already in the report is dropped.
+
+Repeat runs with the same findings reuse `.preflight-ai-cache.json` (gitignored) so the API is not called again.
+
+**Cost:** each uncached run is one chat-completions request. Token use is bounded by `max_tokens` 800 plus the findings JSON. This repo does not record billed amounts.
+
+**Fallback:** if no key is set, a warning is printed and the original report is unchanged. HTTP 429 and 5xx responses retry twice with exponential backoff, then fall back to the non-AI report with a warning.
 
 MIT licensed.
